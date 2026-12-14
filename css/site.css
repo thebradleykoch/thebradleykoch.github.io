@@ -255,3 +255,18 @@ a.tile.card:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--bs-focus-
 .now-list li .ic { flex: none; margin-top: 2px; color: var(--text-tertiary); }
 .now-list strong { display: block; font: 500 16px/24px var(--font-sans); color: var(--text-primary); }
 .now-list span { display: block; font: 400 14px/20px var(--font-sans); color: var(--text-secondary); }
+
+/* ---------- career path ---------- */
+.strengths-title { font: 500 12px/18px var(--font-sans); letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-tertiary); margin: 32px 0 12px; }
+.path-list { list-style: none; margin: 0; padding: 24px; border-radius: 16px; background: var(--bg-primary); border: 1px solid var(--border-secondary); }
+.path-list li { position: relative; display: grid; grid-template-columns: 32px 1fr; gap: 16px; padding-bottom: 24px; }
+.path-list li:last-child { padding-bottom: 0; }
+.path-list li:not(:last-child)::before { content: ""; position: absolute; left: 15px; top: 36px; bottom: 4px; width: 2px; border-radius: 2px; background: var(--border-raised); }
+.path-list li.is-done:not(:last-child)::before { background: var(--fg-brand); opacity: 0.5; }
+.path-mark { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--border-raised); background: var(--bg-raised); color: var(--text-tertiary); }
+.is-done .path-mark { background: var(--bg-brand-solid); border-color: var(--bg-brand-solid); color: #fff; }
+.is-now .path-mark { border: 2px solid var(--fg-brand); background: var(--bg-brand-soft); }
+.path-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--fg-brand); }
+.path-list strong { display: block; font: 500 16px/24px var(--font-sans); color: var(--text-primary); padding-top: 4px; }
+.path-list span { display: flex; align-items: center; gap: 8px; font: 400 14px/20px var(--font-sans); color: var(--text-tertiary); }
+.path-pill { font: 500 12px/18px var(--font-sans); font-style: normal; padding: 0 8px; border-radius: 9999px; background: var(--bg-brand-soft); color: var(--text-brand); }
