@@ -268,5 +268,5 @@ a.tile.card:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--bs-focus-
 .is-now .path-mark { border: 2px solid var(--fg-brand); background: var(--bg-brand-soft); }
 .path-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--fg-brand); }
 .path-list strong { display: block; font: 500 16px/24px var(--font-sans); color: var(--text-primary); padding-top: 4px; }
-.path-list span { display: flex; align-items: center; gap: 8px; font: 400 14px/20px var(--font-sans); color: var(--text-tertiary); }
+.path-list li > div > span { display: flex; align-items: center; gap: 8px; font: 400 14px/20px var(--font-sans); color: var(--text-tertiary); }
 .path-pill { font: 500 12px/18px var(--font-sans); font-style: normal; padding: 0 8px; border-radius: 9999px; background: var(--bg-brand-soft); color: var(--text-brand); }
