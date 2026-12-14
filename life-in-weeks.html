@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-style="blue">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Life in Weeks – Bradley Koch</title>
+<meta name="description" content="See your whole life as a grid of weeks. Enter your birthday and watch the weeks you've lived fill in, live.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23171E27'/%3E%3Cg fill='%232865DE'%3E%3Crect x='14' y='14' width='10' height='10' rx='2'/%3E%3Crect x='27' y='14' width='10' height='10' rx='2'/%3E%3Crect x='40' y='14' width='10' height='10' rx='2'/%3E%3Crect x='14' y='27' width='10' height='10' rx='2'/%3E%3C/g%3E%3Crect x='27' y='27' width='10' height='10' rx='2' fill='%23F7692C'/%3E%3Cg fill='none' stroke='%233A495A' stroke-width='2'%3E%3Crect x='41' y='28' width='8' height='8' rx='2'/%3E%3Crect x='15' y='41' width='8' height='8' rx='2'/%3E%3Crect x='28' y='41' width='8' height='8' rx='2'/%3E%3Crect x='41' y='41' width='8' height='8' rx='2'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+/* ======================================================================
+   Life in Weeks. One file: styles, markup, and script.
+   Tokens: B-RAD foundations + homebase-v2 (Blue) and a Lamborghini style.
+   ====================================================================== */
+:root {
+  --font: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif;
+  --r-sm: 6px; --r-md: 8px; --r-lg: 12px; --r-xl: 16px;
+}
+/* Blue, dark (default) */
+[data-theme="dark"][data-style="blue"] {
+  --bg: #040607; --surface: #0d1218; --raised: #171e27;
+  --line: #1f2833; --line-strong: #283340;
+  --ink: #f6fafe; --ink-2: #b8c4d3; --ink-3: #8091a4;
+  --brand: #2865de; --brand-hover: #194fbd; --on-brand: #ffffff; --brand-text: #8bafF6;
+  --lived: #2865de; --lived-soft: #1d4aa3; --future: #1f2833; --now: #f7692c; --ms: #f6fafe;
+  --glow: rgba(40, 101, 222, 0.22);
+}
+/* Blue, light */
+[data-theme="light"][data-style="blue"] {
+  --bg: #f6fafe; --surface: #ffffff; --raised: #f6fafe;
+  --line: #d6dfe9; --line-strong: #c3cfdc;
+  --ink: #171e27; --ink-2: #3a495a; --ink-3: #4f6073;
+  --brand: #2865de; --brand-hover: #194fbd; --on-brand: #ffffff; --brand-text: #2865de;
+  --lived: #2865de; --lived-soft: #6a96ef; --future: #d6dfe9; --now: #ba3e14; --ms: #171e27;
+  --glow: rgba(40, 101, 222, 0.10);
+}
+/* Lamborghini, dark */
+[data-theme="dark"][data-style="lambo"] {
+  --bg: #000000; --surface: #111111; --raised: #202020;
+  --line: #202020; --line-strong: #313131;
+  --ink: #ffffff; --ink-2: #f5f5f5; --ink-3: #969696;
+  --brand: #ffc000; --brand-hover: #917300; --on-brand: #000000; --brand-text: #ffce3e;
+  --lived: #ffc000; --lived-soft: #917300; --future: #202020; --now: #ffffff; --ms: #29abe2;
+  --glow: rgba(255, 192, 0, 0.10);
+}
+/* Lamborghini, light */
+[data-theme="light"][data-style="lambo"] {
+  --bg: #f8f8f8; --surface: #ffffff; --raised: #f5f5f5;
+  --line: #e6e6e6; --line-strong: #d4d4d4;
+  --ink: #000000; --ink-2: #313131; --ink-3: #555555;
+  --brand: #000000; --brand-hover: #313131; --on-brand: #ffc000; --brand-text: #917300;
+  --lived: #000000; --lived-soft: #555555; --future: #e6e6e6; --now: #ffc000; --ms: #1eaedb;
+  --glow: rgba(255, 192, 0, 0.12);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font: 400 16px/24px var(--font);
+  color: var(--ink-2);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color .25s ease, color .25s ease;
+  min-height: 100vh;
+}
+body::before {
+  content: ""; position: fixed; inset: -20vh -20vw auto auto; width: 70vw; height: 70vh;
+  background: radial-gradient(closest-side, var(--glow), transparent 75%);
+  pointer-events: none; z-index: 0;
+}
+a { color: var(--brand-text); }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--brand-text); outline-offset: 2px; }
+.ic { flex: none; vertical-align: -0.2em; }
+
+/* ---------- top bar ---------- */
+.bar {
+  position: sticky; top: 0; z-index: 20;
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--line);
+}
+.bar-inner {
+  max-width: 1280px; margin: 0 auto; padding: 12px 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 12px; color: var(--ink); font-weight: 600; text-decoration: none; }
+.mono { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r-md); background: var(--raised); border: 1px solid var(--line-strong); font-size: 13px; letter-spacing: .02em; }
+.nav { display: flex; gap: 4px; flex-wrap: wrap; }
+.nav a { padding: 6px 12px; border-radius: var(--r-md); font: 500 14px/20px var(--font); color: var(--ink-3); text-decoration: none; }
+.nav a:hover { color: var(--ink); background: var(--raised); }
+.bar-actions { display: flex; align-items: center; gap: 8px; }
+
+.seg { display: inline-flex; padding: 2px; border-radius: var(--r-md); background: var(--raised); border: 1px solid var(--line); }
+.seg button {
+  border: 0; background: transparent; padding: 6px 12px; border-radius: var(--r-sm);
+  font: 500 14px/20px var(--font); color: var(--ink-3); cursor: pointer;
+}
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.25), inset 0 0 0 1px var(--line-strong); }
+.icon-btn {
+  display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: var(--r-md);
+  border: 1px solid var(--line); background: transparent; color: var(--ink-3); cursor: pointer;
+}
+.icon-btn:hover { color: var(--ink); border-color: var(--line-strong); }
+[data-theme="dark"] .only-light, [data-theme="light"] .only-dark { display: none; }
+
+/* ---------- layout ---------- */
+.wrap { position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; padding: 32px 16px 64px; }
+.intro { margin-bottom: 24px; }
+.eyebrow { margin: 0 0 8px; font: 500 12px/18px var(--font); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3); }
+h1 { margin: 0 0 8px; font: 600 36px/42px var(--font); letter-spacing: -1px; color: var(--ink); }
+.sub { margin: 0; max-width: 62ch; color: var(--ink-2); }
+
+.app { display: grid; gap: 16px; grid-template-columns: 1fr; }
+@media (min-width: 1040px) {
+  .wrap { padding: 48px 32px 80px; }
+  h1 { font-size: 48px; line-height: 54px; letter-spacing: -1.4px; }
+  .app { grid-template-columns: 360px minmax(0, 1fr); align-items: start; gap: 24px; }
+  .side { position: sticky; top: 84px; }
+}
+.side { display: grid; gap: 16px; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-xl); padding: 20px; }
+.card h2 { margin: 0 0 16px; font: 600 16px/24px var(--font); color: var(--ink); }
+
+/* ---------- form ---------- */
+.field + .field { margin-top: 16px; }
+.label-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+label, .label { font: 500 14px/20px var(--font); color: var(--ink-2); }
+.value { font: 500 14px/20px var(--font); color: var(--ink); font-variant-numeric: tabular-nums; }
+.input {
+  width: 100%; height: 40px; padding: 8px 12px; border-radius: var(--r-md);
+  background: var(--bg); border: 1px solid var(--line-strong); color: var(--ink);
+  color-scheme: dark;
+}
+[data-theme="light"] .input { color-scheme: light; }
+.input:focus { outline: none; border-color: var(--brand-text); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-text) 25%, transparent); }
+.hint { margin: 6px 0 0; font: 400 12px/18px var(--font); color: var(--ink-3); }
+input[type="range"] { width: 100%; accent-color: var(--lived); }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 40px; padding: 0 16px; border-radius: var(--r-md); border: 1px solid transparent;
+  font: 500 14px/20px var(--font); cursor: pointer; text-decoration: none;
+}
+.btn-brand { background: var(--brand); color: var(--on-brand); }
+.btn-brand:hover { background: var(--brand-hover); }
+.btn-quiet { background: var(--surface); border-color: var(--line-strong); color: var(--ink); }
+.btn-quiet:hover { background: var(--raised); }
+.row { display: flex; gap: 8px; }
+.row > .input { flex: 1; min-width: 0; }
+
+/* ---------- live counter + stats ---------- */
+.live { display: flex; flex-direction: column; gap: 2px; }
+.live-num { font: 600 30px/38px var(--font); letter-spacing: -0.6px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.live-label { font: 400 14px/20px var(--font); color: var(--ink-3); display: flex; align-items: center; gap: 8px; }
+.pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--now); animation: beat 1s ease-in-out infinite; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+.stat { padding: 12px; border-radius: var(--r-lg); background: var(--raised); border: 1px solid var(--line); }
+.stat b { display: block; font: 600 20px/28px var(--font); color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: -0.3px; }
+.stat span { font: 400 12px/18px var(--font); color: var(--ink-3); }
+.progress { margin-top: 16px; }
+.track { height: 8px; border-radius: 9999px; background: var(--future); overflow: hidden; margin-top: 6px; }
+.fill { height: 100%; width: 0; border-radius: 9999px; background: var(--lived); transition: width .6s ease; }
+.facts { margin: 16px 0 0; padding: 16px 0 0; border-top: 1px solid var(--line); list-style: none; display: grid; gap: 8px; }
+.facts li { display: flex; justify-content: space-between; gap: 12px; font: 400 14px/20px var(--font); color: var(--ink-3); }
+.facts li b { font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+/* ---------- milestones ---------- */
+.ms-list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 4px; }
+.ms-list li { display: flex; align-items: center; gap: 12px; padding: 8px 4px 8px 12px; border-radius: var(--r-md); background: var(--raised); }
+.ms-swatch { width: 10px; height: 10px; border-radius: 3px; border: 2px solid var(--ms); flex: none; }
+.ms-text { flex: 1; min-width: 0; }
+.ms-name { display: block; font: 500 14px/20px var(--font); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ms-meta { font: 400 12px/18px var(--font); color: var(--ink-3); }
+.ms-remove { border: 0; background: transparent; color: var(--ink-3); width: 32px; height: 32px; border-radius: var(--r-sm); cursor: pointer; display: grid; place-items: center; }
+.ms-remove:hover { color: var(--ink); background: var(--surface); }
+.empty { margin: 12px 0 0; font: 400 14px/20px var(--font); color: var(--ink-3); }
+
+/* ---------- grid ---------- */
+.grid-card { padding: 20px 16px; }
+@media (min-width: 640px) { .grid-card { padding: 24px; } }
+.grid-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+.grid-title { margin: 0; font: 600 18px/28px var(--font); color: var(--ink); }
+.grid-meta { margin: 2px 0 0; font: 400 14px/20px var(--font); color: var(--ink-3); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 16px; padding: 0; list-style: none; font: 400 12px/18px var(--font); color: var(--ink-3); }
+.legend li { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.sw.l { background: var(--lived); }
+.sw.f { background: transparent; box-shadow: inset 0 0 0 1.5px var(--future); }
+.sw.n { background: var(--now); }
+.sw.m { background: transparent; box-shadow: inset 0 0 0 2px var(--ms); }
+
+.axis { display: grid; gap: 2px; margin-bottom: 6px; font: 500 12px/18px var(--font); color: var(--ink-3); }
+.weeks { display: grid; gap: 2px; }
+.yr { display: grid; gap: 2px; align-items: center; }
+.yr .age { font: 500 12px/12px var(--font); color: var(--ink-3); font-variant-numeric: tabular-nums; text-align: right; padding-right: 6px; white-space: nowrap; }
+.c { display: block; aspect-ratio: 1; border-radius: 2px; background: transparent; box-shadow: inset 0 0 0 1px var(--future); }
+.c.l { background: var(--lived); box-shadow: none; }
+.c.n { background: var(--now); box-shadow: none; position: relative; z-index: 1; animation: glow 1.6s ease-in-out infinite; }
+.c.m { box-shadow: inset 0 0 0 2px var(--ms); }
+.c.l.m { box-shadow: inset 0 0 0 2px var(--ms); }
+.c.d { opacity: .25; }
+.v-weeks .yr { grid-template-columns: 28px repeat(52, minmax(0, 1fr)); }
+.v-weeks .axis { grid-template-columns: 28px repeat(52, minmax(0, 1fr)); }
+.v-months .yr, .v-months .axis { grid-template-columns: 28px repeat(24, minmax(0, 1fr)); gap: 4px; }
+.v-months .weeks { gap: 4px; }
+.v-months .c { border-radius: 3px; }
+.v-years .yr, .v-years .axis { grid-template-columns: 36px repeat(10, minmax(0, 1fr)); gap: 8px; }
+.v-years .weeks { gap: 8px; }
+.v-years .c { border-radius: 6px; }
+@media (max-width: 520px) {
+  .v-weeks .yr, .v-weeks .axis { grid-template-columns: 22px repeat(52, minmax(0, 1fr)); gap: 1px; }
+  .v-weeks .weeks { gap: 1px; }
+  .v-weeks .c { border-radius: 1px; box-shadow: inset 0 0 0 .5px var(--future); }
+}
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--now) 60%, transparent); }
+  50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--now) 0%, transparent); transform: scale(1.25); }
+}
+@keyframes beat { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.7); opacity: .6; } }
+@media (prefers-reduced-motion: reduce) { .c.n, .pulse-dot { animation: none; } .fill { transition: none; } }
+
+.tip {
+  position: fixed; z-index: 50; pointer-events: none; opacity: 0; transform: translateY(4px);
+  transition: opacity .12s ease, transform .12s ease;
+  padding: 8px 12px; border-radius: var(--r-md); max-width: 260px;
+  background: var(--raised); border: 1px solid var(--line-strong); color: var(--ink-2);
+  font: 400 12px/18px var(--font); box-shadow: 0 12px 32px -8px rgba(0,0,0,.5);
+}
+.tip.on { opacity: 1; transform: none; }
+.tip b { display: block; font: 600 14px/20px var(--font); color: var(--ink); }
+
+.this-week { display: grid; gap: 4px; margin-top: 16px; padding: 16px; border-radius: var(--r-lg); background: var(--raised); border: 1px solid var(--line); }
+.this-week b { font: 600 16px/24px var(--font); color: var(--ink); }
+.this-week span { font: 400 14px/20px var(--font); color: var(--ink-3); }
+
+.notice { display: none; margin: 0 0 16px; padding: 10px 12px; border-radius: var(--r-md); background: var(--raised); border: 1px solid var(--line-strong); font: 400 14px/20px var(--font); color: var(--ink-2); }
+.notice.on { display: block; }
+
+.foot { position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; padding: 24px 16px 40px; border-top: 1px solid var(--line); font: 400 14px/20px var(--font); color: var(--ink-3); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+.foot a { color: var(--ink-2); text-decoration: none; margin-left: 16px; }
+.foot a:first-child { margin-left: 0; }
+.foot a:hover { color: var(--ink); }
+
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+/* ---------- print: a poster ---------- */
+.print-title { display: none; }
+@media print {
+  @page { size: letter portrait; margin: 0.4in; }
+  [data-theme][data-style] { --bg: #fff; --surface: #fff; --ink: #000; --ink-3: #555; --future: #c9c9c9; --line: #fff; }
+  body { background: #fff; }
+  body::before, .bar, .side, .intro, .grid-head .btn, .grid-head .seg, .foot, .notice, .tip { display: none !important; }
+  .wrap { padding: 0; max-width: none; }
+  .app { display: block; }
+  .card { border: 0; padding: 0; }
+  .print-title { display: block; font: 600 28px/34px var(--font); color: #000; margin: 0 0 4px; }
+  .c.n { animation: none; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="bar-inner">
+    <a class="brand" href="index.html"><span class="mono">BK</span>Bradley Koch</a>
+    <nav class="nav" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="resume.html">Résumé</a>
+      <a href="scratch.html">Nolan films</a>
+    </nav>
+    <div class="bar-actions">
+      <div class="seg" role="group" aria-label="Color style">
+        <button type="button" data-style-btn="blue" aria-pressed="true">Blue</button>
+        <button type="button" data-style-btn="lambo" aria-pressed="false">Lamborghini</button>
+      </div>
+      <button class="icon-btn" type="button" id="themeBtn" aria-label="Switch to light mode" title="Switch to light mode">
+        <span class="only-dark"><svg class="ic" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M12 20v2m0-20v2m8 8h2M2 12h2m14 5.99l1.5 1.5M4.5 4.48L6 5.98m11.99 0l1.5-1.5m-15 15l1.5-1.5m11-6c0 2.76-2.24 5-5 5 -2.77 0-5-2.24-5-5 0-2.77 2.23-5 5-5 2.76 0 5 2.23 5 5Z"/></svg></span><span class="only-light"><svg class="ic" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M3 11.44c0 5.27 4.16 9.55 9.31 9.55 3.95 0 7.34-2.54 8.68-6.11 -1.07.51-2.26.8-3.52.8 -4.58 0-8.28-3.81-8.28-8.49 0-1.97.64-3.77 1.73-5.21 -4.5.67-7.95 4.65-7.95 9.44Z"/></svg></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="intro">
+    <p class="eyebrow">Web app · Built with AI</p>
+    <h1>Your life in weeks</h1>
+    <p class="sub">Every square is one week. Enter your birthday to fill in the weeks you've already lived, see the one you're in right now, and pin the moments that matter. It updates live, second by second.</p>
+  </div>
+
+  <div class="app">
+    <aside class="side">
+      <section class="card" aria-labelledby="setupTitle">
+        <h2 id="setupTitle">Your details</h2>
+        <div class="field">
+          <label for="birth">Birthday</label>
+          <input class="input" type="date" id="birth" min="1900-01-01" style="margin-top:6px">
+          <p class="hint">Saved only in this browser. Nothing is sent anywhere.</p>
+        </div>
+        <div class="field">
+          <div class="label-row"><label for="life">Life expectancy</label><span class="value" id="lifeVal">80 years</span></div>
+          <input type="range" id="life" min="60" max="100" step="1" value="80">
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="statsTitle">
+        <h2 id="statsTitle" class="sr-only">Your numbers</h2>
+        <div class="live">
+          <span class="live-num" id="secs">0</span>
+          <span class="live-label"><span class="pulse-dot" aria-hidden="true"></span>Seconds you've been alive</span>
+        </div>
+        <div class="stats">
+          <div class="stat"><b id="sLived">0</b><span>Weeks lived</span></div>
+          <div class="stat"><b id="sLeft">0</b><span>Weeks to go</span></div>
+          <div class="stat"><b id="sAge">0</b><span>Age today</span></div>
+          <div class="stat"><b id="sBday">0</b><span>Days to your birthday</span></div>
+        </div>
+        <div class="progress">
+          <div class="label-row"><span class="label">Life lived so far</span><span class="value" id="pct">0%</span></div>
+          <div class="track" role="progressbar" aria-labelledby="pct" aria-valuemin="0" aria-valuemax="100" id="bar"><div class="fill" id="fill"></div></div>
+        </div>
+        <ul class="facts">
+          <li>Heartbeats, at about 80 a minute <b id="fBeats">0</b></li>
+          <li>Full moons you've lived through <b id="fMoons">0</b></li>
+          <li>Sunrises so far <b id="fSun">0</b></li>
+        </ul>
+      </section>
+
+      <section class="card" aria-labelledby="msTitle">
+        <h2 id="msTitle">Milestones</h2>
+        <form id="msForm" autocomplete="off">
+          <div class="field">
+            <label for="msName">What happened, or will happen</label>
+            <input class="input" id="msName" maxlength="40" placeholder="Graduated from BYU" style="margin-top:6px" required>
+          </div>
+          <div class="field">
+            <label for="msDate">Date</label>
+            <div class="row" style="margin-top:6px">
+              <input class="input" type="date" id="msDate" required>
+              <button class="btn btn-quiet" type="submit">Add milestone</button>
+            </div>
+          </div>
+        </form>
+        <ul class="ms-list" id="msList"></ul>
+        <p class="empty" id="msEmpty">No milestones yet. Add a graduation, a move, or a goal date, and it gets outlined on your grid.</p>
+      </section>
+    </aside>
+
+    <section class="card grid-card" aria-labelledby="gridTitle">
+      <h2 class="print-title" id="printTitle">My life in weeks</h2>
+      <div class="grid-head">
+        <div>
+          <h2 class="grid-title" id="gridTitle">Your life, one square per week</h2>
+          <p class="grid-meta" id="gridMeta"></p>
+        </div>
+        <div class="row" style="align-items:center; flex-wrap: wrap;">
+          <div class="seg" role="group" aria-label="Grid view">
+            <button type="button" data-view="weeks" aria-pressed="true">Weeks</button>
+            <button type="button" data-view="months" aria-pressed="false">Months</button>
+            <button type="button" data-view="years" aria-pressed="false">Years</button>
+          </div>
+          <button class="btn btn-brand" type="button" id="printBtn"><svg class="ic" width="16" height="16" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.25" d="M14 2.5v2.3c0 1.12 0 1.68.21 2.1 .19.37.49.68.87.87 .42.21.98.21 2.1.21h2.3m.5 2.31v3.68c0 2.8 0 4.2-.55 5.27 -.48.94-1.25 1.7-2.19 2.18 -1.07.54-2.47.54-5.27.54v0c-2.81 0-4.21 0-5.27-.55 -.95-.48-1.71-1.25-2.19-2.19 -.55-1.07-.55-2.47-.55-5.27V9.72c0-2.6 0-3.89.46-4.9 .49-1.07 1.35-1.93 2.41-2.42 1-.47 2.3-.47 4.89-.47v0c1.13 0 1.69 0 2.23.11 .56.12 1.11.35 1.6.66 .46.29.86.69 1.66 1.49l.37.37c.86.86 1.29 1.29 1.6 1.8 .27.44.47.93.59 1.44 .13.57.13 1.18.13 2.4Z"/></svg>Print poster</button>
+        </div>
+      </div>
+      <p class="notice" id="sample">You're looking at a sample birthday. Enter yours to make the grid your own.</p>
+      <ul class="legend">
+        <li><span class="sw l"></span>Lived</li>
+        <li><span class="sw n"></span>Right now</li>
+        <li><span class="sw f"></span>Still ahead</li>
+        <li><span class="sw m"></span>Milestone</li>
+      </ul>
+      <div id="gridWrap" class="v-weeks">
+        <div class="axis" id="axis" aria-hidden="true"></div>
+        <div class="weeks" id="grid" role="img" aria-label="Life grid"></div>
+      </div>
+      <div class="this-week" id="thisWeek"></div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <span>Built by Bradley Koch with AI for BYU IS 201.</span>
+  <span><a href="index.html">Home</a><a href="resume.html">Résumé</a><a href="scratch.html">Nolan films</a></span>
+</footer>
+
+<div class="tip" id="tip" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+  var DAY = 864e5, WEEK = 7 * DAY;
+  var SAMPLE = '2000-01-01';
+  var store = {
+    get: function (k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+  var $ = function (id) { return document.getElementById(id); };
+  var root = document.documentElement;
+
+  var state = {
+    birth: store.get('liw-birth', ''),
+    life: +store.get('liw-life', 80),
+    view: store.get('liw-view', 'weeks'),
+    style: store.get('liw-style', 'blue'),
+    theme: store.get('bk-theme', 'dark'),
+    ms: []
+  };
+  try { state.ms = JSON.parse(store.get('liw-ms', '[]')) || []; } catch (e) { state.ms = []; }
+
+  /* ---------- dates ---------- */
+  function parse(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function addYears(d, n) { return new Date(d.getFullYear() + n, d.getMonth(), d.getDate()); }
+  function addMonths(d, n) { return new Date(d.getFullYear(), d.getMonth() + n, d.getDate()); }
+  function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+  var fmtShort = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
+  var fmtLong = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  var fmtMonth = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' });
+  function range(s, e) {
+    var last = addDays(e, -1);
+    return s.getFullYear() === last.getFullYear() ? fmtShort.format(s) + ' – ' + fmtLong.format(last) : fmtLong.format(s) + ' – ' + fmtLong.format(last);
+  }
+  function n(x) { return Math.floor(x).toLocaleString('en-US'); }
+  function ageOn(b, d) {
+    var a = d.getFullYear() - b.getFullYear();
+    if (addYears(b, a) > d) a--;
+    return a;
+  }
+  function birthDate() { return parse(state.birth || SAMPLE); }
+
+  /* ---------- theme + style ---------- */
+  function applyLook() {
+    root.setAttribute('data-theme', state.theme === 'light' ? 'light' : 'dark');
+    root.setAttribute('data-style', state.style === 'lambo' ? 'lambo' : 'blue');
+    var dark = state.theme !== 'light';
+    $('themeBtn').setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+    $('themeBtn').setAttribute('title', dark ? 'Switch to light mode' : 'Switch to dark mode');
+    document.querySelectorAll('[data-style-btn]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-style-btn') === state.style));
+    });
+  }
+  $('themeBtn').addEventListener('click', function () {
+    state.theme = state.theme === 'light' ? 'dark' : 'light';
+    store.set('bk-theme', state.theme); applyLook();
+  });
+  document.querySelectorAll('[data-style-btn]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.style = b.getAttribute('data-style-btn'); store.set('liw-style', state.style); applyLook();
+    });
+  });
+
+  /* ---------- grid ---------- */
+  var cells = []; // [start, end] per cell index
+  function render() {
+    var b = birthDate(), L = state.life, today = new Date();
+    var html = '', axis = '', i = 0, view = state.view;
+    cells = [];
+    var msDates = state.ms.map(function (m) { return parse(m.date); });
+
+    function cell(s, e) {
+      var cls = 'c';
+      if (e <= today) cls += ' l'; else if (s <= today) cls += ' n';
+      for (var k = 0; k < msDates.length; k++) { if (msDates[k] >= s && msDates[k] < e) { cls += ' m'; break; } }
+      cells.push([s, e]);
+      return '<i class="' + cls + '" data-i="' + (i++) + '"></i>';
+    }
+
+    if (view === 'weeks') {
+      axis = '<span></span>';
+      for (var w = 1; w <= 52; w++) axis += '<span>' + (w === 1 || w % 13 === 0 ? w : '') + '</span>';
+      for (var a = 0; a < L; a++) {
+        var ys = addYears(b, a), ye = addYears(b, a + 1);
+        html += '<div class="yr"><span class="age">' + (a % 5 === 0 ? a : '') + '</span>';
+        for (var wk = 0; wk < 52; wk++) {
+          html += cell(addDays(ys, wk * 7), wk === 51 ? ye : addDays(ys, (wk + 1) * 7));
+        }
+        html += '</div>';
+      }
+      $('gridMeta').textContent = '52 columns per row, one row per year of age';
+    } else if (view === 'months') {
+      var total = L * 12, rows = Math.ceil(total / 24);
+      axis = '<span></span>';
+      for (var mm = 1; mm <= 24; mm++) axis += '<span>' + (mm === 1 || mm === 12 || mm === 24 ? mm : '') + '</span>';
+      for (var r = 0; r < rows; r++) {
+        html += '<div class="yr"><span class="age">' + (r * 2 % 10 === 0 ? r * 2 : '') + '</span>';
+        for (var c = 0; c < 24; c++) {
+          var m = r * 24 + c;
+          if (m >= total) break;
+          html += cell(addMonths(b, m), addMonths(b, m + 1));
+        }
+        html += '</div>';
+      }
+      $('gridMeta').textContent = 'One square per month, two years per row';
+    } else {
+      axis = '';
+      for (var d = 0; d < Math.ceil(L / 10); d++) {
+        html += '<div class="yr"><span class="age">' + (d * 10) + 's</span>';
+        for (var y = 0; y < 10; y++) {
+          var yr = d * 10 + y;
+          if (yr >= L) break;
+          html += cell(addYears(b, yr), addYears(b, yr + 1));
+        }
+        html += '</div>';
+      }
+      $('gridMeta').textContent = 'One square per year, one row per decade';
+    }
+    $('axis').innerHTML = axis;
+    $('axis').style.display = axis ? '' : 'none';
+    $('grid').innerHTML = html;
+    $('gridWrap').className = 'v-' + view;
+    document.querySelectorAll('[data-view]').forEach(function (btn) {
+      btn.setAttribute('aria-pressed', String(btn.getAttribute('data-view') === view));
+    });
+    $('printTitle').textContent = state.birth ? 'My life in weeks' : 'A life in weeks';
+    updateStats();
+  }
+
+  /* ---------- numbers ---------- */
+  function updateStats() {
+    var b = birthDate(), now = new Date(), L = state.life;
+    var end = addYears(b, L);
+    var lived = Math.max(0, now - b), total = end - b;
+    var weeksLived = Math.floor(lived / WEEK);
+    var weeksLeft = Math.max(0, Math.floor((end - now) / WEEK));
+    var age = ageOn(b, now);
+    var next = addYears(b, age + 1);
+    var toBday = Math.ceil((new Date(next.getFullYear(), next.getMonth(), next.getDate()) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / DAY);
+    var pct = Math.min(100, lived / total * 100);
+    $('sLived').textContent = n(weeksLived);
+    $('sLeft').textContent = n(weeksLeft);
+    $('sAge').textContent = age;
+    $('sBday').textContent = addYears(b, age).toDateString() === now.toDateString() ? 'Today' : n(toBday);
+    $('pct').textContent = pct.toFixed(1) + '%';
+    $('fill').style.width = pct + '%';
+    $('bar').setAttribute('aria-valuenow', pct.toFixed(1));
+    var days = lived / DAY;
+    $('fBeats').textContent = n(lived / 60000 * 80);
+    $('fMoons').textContent = n(days / 29.530589);
+    $('fSun').textContent = n(days);
+    var ys = addYears(b, age);
+    var wkOfYear = Math.min(51, Math.floor((now - ys) / WEEK));
+    var ws = addDays(ys, wkOfYear * 7), we = wkOfYear === 51 ? addYears(b, age + 1) : addDays(ys, (wkOfYear + 1) * 7);
+    $('thisWeek').innerHTML = '<b>This is week ' + n(weeksLived + 1) + ' of your life.</b><span>Age ' + age + ', week ' + (wkOfYear + 1) + ' of 52 · ' + range(ws, we) + '</span>';
+    $('grid').setAttribute('aria-label', 'Life grid: ' + n(weeksLived) + ' weeks lived and about ' + n(weeksLeft) + ' weeks to go, out of ' + L + ' years.');
+    $('sample').classList.toggle('on', !state.birth);
+  }
+  function tick() {
+    var lived = Math.max(0, Date.now() - birthDate());
+    $('secs').textContent = n(lived / 1000);
+    $('fBeats').textContent = n(lived / 60000 * 80);
+  }
+
+  /* ---------- tooltip ---------- */
+  var tip = $('tip');
+  function showTip(el, x, y) {
+    var i = +el.getAttribute('data-i'), c = cells[i];
+    if (!c) return;
+    var b = birthDate(), s = c[0], e = c[1], today = new Date();
+    var age = ageOn(b, s), title;
+    if (state.view === 'weeks') title = 'Age ' + age + ', week ' + (i % 52 + 1);
+    else if (state.view === 'months') title = fmtMonth.format(s) + ' · age ' + age;
+    else title = 'Age ' + age;
+    var status = e <= today ? 'Lived' : (s <= today ? 'You are here' : 'Still ahead');
+    var extra = '';
+    state.ms.forEach(function (m) { var d = parse(m.date); if (d >= s && d < e) extra += '<br>' + escapeHtml(m.name) + ' · ' + fmtLong.format(d); });
+    tip.innerHTML = '<b>' + title + '</b>' + range(s, e) + ' · ' + status + extra;
+    var w = tip.offsetWidth, h = tip.offsetHeight;
+    var left = Math.min(window.innerWidth - w - 8, Math.max(8, x + 14));
+    var top = y - h - 12 < 8 ? y + 16 : y - h - 12;
+    tip.style.left = left + 'px'; tip.style.top = top + 'px';
+    tip.classList.add('on');
+  }
+  function hideTip() { tip.classList.remove('on'); }
+  $('grid').addEventListener('pointermove', function (ev) {
+    var el = ev.target.closest('.c');
+    if (el) showTip(el, ev.clientX, ev.clientY); else hideTip();
+  });
+  $('grid').addEventListener('pointerleave', hideTip);
+  $('grid').addEventListener('pointerdown', function (ev) {
+    var el = ev.target.closest('.c');
+    if (el) showTip(el, ev.clientX, ev.clientY);
+  });
+  window.addEventListener('scroll', hideTip, { passive: true });
+
+  /* ---------- milestones ---------- */
+  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]; }); }
+  function saveMs() { store.set('liw-ms', JSON.stringify(state.ms)); }
+  function renderMs() {
+    var b = birthDate();
+    state.ms.sort(function (x, y) { return x.date < y.date ? -1 : 1; });
+    $('msList').innerHTML = state.ms.map(function (m, idx) {
+      var d = parse(m.date), age = ageOn(b, d);
+      var meta = fmtLong.format(d) + (d >= b ? ' · age ' + age : '');
+      return '<li><span class="ms-swatch" aria-hidden="true"></span><span class="ms-text"><span class="ms-name">' + escapeHtml(m.name) + '</span><span class="ms-meta">' + meta + '</span></span>' +
+        '<button class="ms-remove" type="button" data-rm="' + idx + '" aria-label="Remove ' + escapeHtml(m.name) + '"><svg class="ic" width="16" height="16" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M6 18L18 6M6 6l12 12"/></svg></button></li>';
+    }).join('');
+    $('msEmpty').style.display = state.ms.length ? 'none' : '';
+  }
+  $('msForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var name = $('msName').value.trim(), date = $('msDate').value;
+    if (!name || !date) return;
+    state.ms.push({ name: name, date: date });
+    saveMs(); renderMs(); render();
+    $('msName').value = ''; $('msDate').value = ''; $('msName').focus();
+  });
+  $('msList').addEventListener('click', function (ev) {
+    var btn = ev.target.closest('[data-rm]');
+    if (!btn) return;
+    state.ms.splice(+btn.getAttribute('data-rm'), 1);
+    saveMs(); renderMs(); render();
+  });
+
+  /* ---------- controls ---------- */
+  var birthInput = $('birth'), lifeInput = $('life');
+  var todayIso = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  birthInput.max = todayIso;
+  birthInput.value = state.birth;
+  lifeInput.value = state.life;
+  $('lifeVal').textContent = state.life + ' years';
+  birthInput.addEventListener('change', function () {
+    var v = birthInput.value;
+    if (v && v <= todayIso && v >= '1900-01-01') { state.birth = v; store.set('liw-birth', v); }
+    else if (!v) { state.birth = ''; store.set('liw-birth', ''); }
+    else return;
+    render(); renderMs(); tick();
+  });
+  lifeInput.addEventListener('input', function () {
+    state.life = +lifeInput.value;
+    $('lifeVal').textContent = state.life + ' years';
+    store.set('liw-life', state.life);
+    render();
+  });
+  document.querySelectorAll('[data-view]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      state.view = btn.getAttribute('data-view'); store.set('liw-view', state.view); render();
+    });
+  });
+  $('printBtn').addEventListener('click', function () { window.print(); });
+
+  /* ---------- go ---------- */
+  applyLook();
+  render(); renderMs(); tick();
+  setInterval(tick, 1000);
+  // Re-draw at the turn of each day so the current week moves on its own.
+  var lastDay = new Date().toDateString();
+  setInterval(function () { var d = new Date().toDateString(); if (d !== lastDay) { lastDay = d; render(); } }, 60000);
+})();
+</script>
+</body>
+</html>

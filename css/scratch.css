@@ -1,0 +1,314 @@
+/* The Nolan Files: from-scratch stylesheet (no Bootstrap).
+   Written for IS 201. Colors follow Bradley's B-RAD palette (homebase-v2, dark). */
+
+/* ---------- page basics: font family, font color, background ---------- */
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 16px;
+  line-height: 24px;
+  color: #b8c4d3;
+  background-color: #05080b;
+  background-image:
+    radial-gradient(900px 520px at 85% -10%, rgba(40, 101, 222, 0.22), transparent 70%),
+    radial-gradient(700px 420px at -10% 40%, rgba(40, 101, 222, 0.08), transparent 70%);
+  background-repeat: no-repeat;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2 { color: #f6fafe; font-weight: 600; margin: 0; }
+p { margin: 0 0 16px; }
+a { color: #8bafF6; }
+a:hover { color: #b7cdfa; }
+a:focus-visible { outline: 2px solid #6a96ef; outline-offset: 3px; border-radius: 4px; }
+
+.eyebrow {
+  margin: 0 0 8px;
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #8091a4;
+}
+
+/* ---------- top bar: a div fixed to the top while you scroll ---------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background-color: rgba(5, 8, 11, 0.8);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid #1f2833;
+}
+.topbar-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 12px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+  color: #f6fafe;
+  text-decoration: none;
+}
+.monogram {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background-color: #171e27;
+  border: 1px solid #283340;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+.topnav { display: flex; flex-wrap: wrap; gap: 4px; }
+.topnav a {
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: #8091a4;
+  text-decoration: none;
+}
+.topnav a:hover { color: #f6fafe; background-color: #171e27; }
+.topnav a[aria-current="page"] { color: #f6fafe; }
+
+/* ---------- page container: a centered div ---------- */
+.page {
+  position: relative;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+/* ---------- hero: two divs side by side ---------- */
+.hero {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 32px;
+  align-items: center;
+  padding: 56px 0 48px;
+}
+.hero h1 {
+  font-size: 44px;
+  line-height: 50px;
+  letter-spacing: -1.4px;
+  margin-bottom: 16px;
+}
+.lead {
+  font-size: 18px;
+  line-height: 28px;
+  max-width: 54ch;
+  margin-bottom: 24px;
+}
+.button {
+  display: inline-block;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background-color: #2865de;
+  color: #ffffff;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.button:hover { background-color: #194fbd; color: #ffffff; }
+
+/* the art div is positioned relative so the tag can sit on its corner */
+.hero-art {
+  position: relative;
+  border-radius: 16px;
+  border: 1px solid #283340;
+  overflow: hidden;
+  box-shadow: 0 24px 64px -24px rgba(40, 101, 222, 0.45);
+}
+.hero-art img { display: block; width: 100%; height: auto; }
+.art-tag {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  background-color: rgba(5, 8, 11, 0.75);
+  border: 1px solid #283340;
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 500;
+  color: #f6fafe;
+}
+
+/* ---------- main layout: table of contents + content ---------- */
+.layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 32px;
+  padding-bottom: 64px;
+}
+.toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid #1f2833;
+  background-color: #0d1218;
+}
+.toc-title { width: 100%; margin: 0 0 4px; font-size: 12px; line-height: 18px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: #8091a4; }
+.toc a { font-size: 14px; line-height: 20px; color: #b8c4d3; text-decoration: none; padding: 4px 0; }
+.toc a:hover { color: #f6fafe; }
+
+.content { min-width: 0; }
+
+.block {
+  padding: 32px 0;
+  border-top: 1px solid #1f2833;
+  scroll-margin-top: 80px;
+}
+.block:first-child { border-top: 0; padding-top: 0; }
+.block h2 {
+  font-size: 28px;
+  line-height: 36px;
+  letter-spacing: -0.6px;
+  margin-bottom: 12px;
+}
+.block > p { max-width: 64ch; }
+
+/* ---------- the nested list ---------- */
+.watch-list {
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: film;
+  display: grid;
+  gap: 12px;
+}
+.watch-list > li {
+  counter-increment: film;
+  position: relative;
+  padding: 16px 16px 16px 64px;
+  border-radius: 12px;
+  border: 1px solid #1f2833;
+  background-color: #0d1218;
+}
+.watch-list > li::before {
+  content: counter(film, decimal-leading-zero);
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  width: 32px;
+  font-size: 14px;
+  line-height: 24px;
+  font-weight: 600;
+  color: #6a96ef;
+  font-variant-numeric: tabular-nums;
+}
+.film { font-weight: 600; color: #f6fafe; }
+.year { margin-left: 6px; font-size: 14px; color: #8091a4; }
+.watch-list ul { margin: 8px 0 0; padding-left: 18px; }
+.watch-list ul li { font-size: 14px; line-height: 22px; }
+.watch-list ul li::marker { color: #4f6073; }
+
+/* ---------- stats ---------- */
+.stats { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 16px; }
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid #1f2833;
+  background-color: #0d1218;
+}
+.stat-value { font-size: 32px; line-height: 40px; font-weight: 600; letter-spacing: -0.8px; color: #f6fafe; }
+.stat-label { font-size: 14px; line-height: 20px; color: #8091a4; }
+
+/* ---------- embeds ---------- */
+.video-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin-top: 16px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid #283340;
+  background-color: #000000;
+}
+.video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+.viz-frame {
+  margin-top: 16px;
+  border-radius: 16px;
+  border: 1px solid #283340;
+  background-color: #000000;
+  overflow-x: auto;
+}
+.viz-frame iframe { display: block; width: 100%; min-width: 1000px; height: 1240px; border: 0; }
+.credit { margin-top: 12px; font-size: 14px; line-height: 20px; color: #8091a4; }
+
+/* ---------- web app card ---------- */
+.app-card {
+  margin-top: 32px;
+  padding: 24px;
+  border: 1px solid #283340;
+  border-radius: 16px;
+  background-color: #0d1218;
+}
+.app-card h2 { margin-bottom: 8px; }
+
+.back-to-top { margin-top: 32px; font-size: 14px; }
+
+/* ---------- footer ---------- */
+.footer { border-top: 1px solid #1f2833; }
+.footer-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 24px 16px 40px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px 24px;
+  font-size: 14px;
+  line-height: 20px;
+  color: #8091a4;
+}
+.footer-links { display: flex; gap: 16px; }
+.footer-links a { color: #b8c4d3; text-decoration: none; }
+.footer-links a:hover { color: #f6fafe; }
+
+/* ---------- larger screens ---------- */
+@media (min-width: 720px) {
+  .stats { grid-template-columns: repeat(3, 1fr); }
+}
+@media (min-width: 960px) {
+  .page, .topbar-inner, .footer-inner { padding-left: 32px; padding-right: 32px; }
+  .hero { grid-template-columns: 1.05fr 1fr; gap: 48px; padding: 96px 0 72px; }
+  .hero h1 { font-size: 64px; line-height: 68px; letter-spacing: -2px; }
+  .layout { grid-template-columns: 200px minmax(0, 1fr); gap: 48px; }
+  /* the table of contents div stays in view as you scroll */
+  .toc {
+    position: sticky;
+    top: 88px;
+    align-self: start;
+    flex-direction: column;
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
