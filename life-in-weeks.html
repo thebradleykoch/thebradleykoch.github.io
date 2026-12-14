@@ -476,6 +476,7 @@ input[type="range"] { width: 100%; accent-color: var(--lived); }
         html += '</div>';
       }
       $('gridMeta').textContent = '52 columns per row, one row per year of age';
+      $('gridTitle').textContent = 'Your life, one square per week';
     } else if (view === 'months') {
       var total = L * 12, rows = Math.ceil(total / 24);
       axis = '<span></span>';
@@ -490,6 +491,7 @@ input[type="range"] { width: 100%; accent-color: var(--lived); }
         html += '</div>';
       }
       $('gridMeta').textContent = 'One square per month, two years per row';
+      $('gridTitle').textContent = 'Your life, one square per month';
     } else {
       axis = '';
       for (var d = 0; d < Math.ceil(L / 10); d++) {
@@ -502,6 +504,7 @@ input[type="range"] { width: 100%; accent-color: var(--lived); }
         html += '</div>';
       }
       $('gridMeta').textContent = 'One square per year, one row per decade';
+      $('gridTitle').textContent = 'Your life, one square per year';
     }
     $('axis').innerHTML = axis;
     $('axis').style.display = axis ? '' : 'none';

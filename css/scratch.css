@@ -258,6 +258,8 @@ a:focus-visible { outline: 2px solid #6a96ef; outline-offset: 3px; border-radius
   overflow-x: auto;
 }
 .viz-frame iframe { display: block; width: 100%; min-width: 1000px; height: 1240px; border: 0; }
+.scroll-hint { display: none; margin: 12px 0 0; font-size: 14px; line-height: 20px; color: #8091a4; }
+@media (max-width: 1100px) { .scroll-hint { display: block; } }
 .credit { margin-top: 12px; font-size: 14px; line-height: 20px; color: #8091a4; }
 
 /* ---------- web app card ---------- */
